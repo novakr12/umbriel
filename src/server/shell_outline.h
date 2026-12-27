@@ -50,4 +50,7 @@ namespace umbriel::shellMaterial {
       std::span<const Body> obstacles = {}, std::size_t panelCount = 0
   );
 
+  // Shadow strength at a signed distance from the outline, from 1 at -reach to 0 at reach.
+  float shadowFalloff(float distance, float reach);
+
 } // namespace umbriel::shellMaterial

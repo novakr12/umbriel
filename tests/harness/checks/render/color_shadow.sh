@@ -2,7 +2,8 @@
 # Window shadows on a gamut-mapped output compose in linear light. The uncharacterized reference pins each pixel's
 # coverage (it blends the shadow over white in the encoded space); the mapped output must render the panel encode of
 # the same linear composite. A straight-alpha blend into the FP16 buffer also scales the destination alpha, which the
-# output transform unpremultiplies by, so a wrong blend mode shows up as a dark shadow ramp.
+# output transform unpremultiplies by, so a wrong blend mode shows up as a dark shadow ramp. The shadow also has to
+# fade out completely within its softness: a tail cut off there draws a visible rectangle around the window.
 set -euo pipefail
 source "$UMBRIEL_REPO/tests/harness/color_lib.sh"
 
@@ -91,6 +92,10 @@ color_alpha = float(sys.argv[3])
 colour = sys.argv[4]
 # color_fixture writes a gamma 1.8 profile, so the panel encode is v^(1/1.8).
 encode = lambda linear: max(linear, 0.0) ** (1 / 1.8)
+# Softness 60: the row index 10 is the last pixel the shadow covers.
+if native[10][0] < 254:
+    print(f"{colour}: the shadow is cut off at {native[10][0]} instead of fading out to 255")
+    sys.exit(1)
 worst = 0
 worst_line = ""
 samples = 0

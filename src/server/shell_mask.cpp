@@ -8,7 +8,6 @@
 #include <cstdint>
 #include <drm_fourcc.h>
 #include <memory>
-#include <numbers>
 #include <tuple>
 
 namespace umbriel::shellMaterial {
@@ -48,7 +47,7 @@ namespace umbriel::shellMaterial {
             if (k.reach == 0) {
               shadow = 0.5F - shifted;
             } else if (shifted <= support) {
-              shadow = 0.5F * std::erfc(shifted * std::numbers::sqrt2_v<float> / support);
+              shadow = shadowFalloff(shifted, support);
               if (shifted < 0) {
                 run = std::min(run, -shifted - 2 * support);
               }

@@ -187,7 +187,7 @@ float shell_distance(vec2 p) {
   return d;
 }
 
-vec2 erf(vec2 x);
+vec2 shadow_integral(vec2 x);
 float roundedBoxShadow(vec2 lower, vec2 upper, vec2 point, float sigma, float corner_radius);
 
 float shell_shadow(vec2 p) {
@@ -203,7 +203,7 @@ float shell_shadow(vec2 p) {
   }
   // Approximate the compound silhouette by a half-plane at its nearest edge, with the same sigma.
   float d = shell_distance(p);
-  return d > reach ? 0.0 : 0.5 - 0.5 * erf(vec2(d * sqrt(2.0) / reach)).x;
+  return d > reach ? 0.0 : shadow_integral(vec2(-2.0 * d / reach)).x;
 }
 
 vec4 shell_pixel(vec4 backdrop) {

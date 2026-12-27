@@ -1,10 +1,5 @@
 // Writeup: https://madebyevan.com/shaders/fast-rounded-rectangle-shadows/
 
-float gaussian(float x, float sigma) {
-  const float pi = 3.141592653589793;
-  return exp(-(x * x) / (2.0 * sigma * sigma)) / (sqrt(2.0 * pi) * sigma);
-}
-
 // approximates the error function, needed for the gaussian integral
 vec2 erf(vec2 x) {
   vec2 s = sign(x), a = abs(x);
@@ -12,6 +7,10 @@ vec2 erf(vec2 x) {
   x *= x;
   return s - s / (x * x);
 }
+
+// integral of a gaussian that ends at two sigma, where the shadow box ends, so the shadow fades out completely;
+// the divisor is what erf above returns there
+vec2 shadow_integral(vec2 x) { return 0.5 + 0.5 * erf(clamp(x, -2.0, 2.0) * sqrt(0.5)) / 0.95465; }
 
 float umbriel_corner_circle_weight(float r, float half_min);
 float umbriel_corner_exponent(float circle);
@@ -41,7 +40,7 @@ float roundedBoxShadowX(float x, float y, float sigma, float corner, vec2 halfSi
       }
     }
   }
-  vec2 integral = 0.5 + 0.5 * erf((x + vec2(-curved, curved)) * (sqrt(0.5) / sigma));
+  vec2 integral = shadow_integral((x + vec2(-curved, curved)) / sigma);
   return integral.y - integral.x;
 }
 
@@ -55,15 +54,16 @@ float roundedBoxShadow(vec2 lower, vec2 upper, vec2 point, float sigma, float co
   // The signal is only non-zero in a limited range, so don't waste samples
   float low = point.y - halfSize.y;
   float high = point.y + halfSize.y;
-  float start = clamp(-3.0 * sigma, low, high);
-  float end = clamp(3.0 * sigma, low, high);
+  float start = clamp(-2.0 * sigma, low, high);
+  float end = clamp(2.0 * sigma, low, high);
 
   // Accumulate samples (we can get away with surprisingly few samples)
   float step = (end - start) / 4.0;
   float y = start + step * 0.5;
   float value = 0.0;
   for (int i = 0; i < 4; i++) {
-    value += roundedBoxShadowX(point.x, point.y - y, sigma, corner_radius, halfSize) * gaussian(y, sigma) * step;
+    vec2 weight = shadow_integral((y + vec2(-0.5, 0.5) * step) / sigma);
+    value += roundedBoxShadowX(point.x, point.y - y, sigma, corner_radius, halfSize) * (weight.y - weight.x);
     y += step;
   }
 

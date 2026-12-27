@@ -7,6 +7,7 @@
 
 using umbriel::shellMaterial::Body;
 using umbriel::shellMaterial::buildOutline;
+using umbriel::shellMaterial::shadowFalloff;
 using umbriel::shellMaterial::touches;
 
 namespace {
@@ -196,6 +197,13 @@ UMBRIEL_TEST(tileSamplingTracksLocalBendsButNotRemoteChangesToTheSameStrip) {
   CHECK_EQ(end.distance(178, 410), joined.distance(178, 410));
   const auto wider = buildOutline(std::array{body(160, 328, 480, 392)}, 640, 400, 8, 12);
   CHECK(joined.local(230, 300, 400, 400) == wider.local(230, 300, 400, 400));
+}
+
+UMBRIEL_TEST(shadowFadesOutCompletelyAtItsReach) {
+  CHECK_NEAR(shadowFalloff(-40, 40), 1, 1e-3);
+  CHECK_NEAR(shadowFalloff(0, 40), 0.5, 1e-3);
+  CHECK_NEAR(shadowFalloff(20, 40), 0.142, 1e-3);
+  CHECK_NEAR(shadowFalloff(40, 40), 0, 1e-3);
 }
 
 int main() { return RUN_TESTS(); }

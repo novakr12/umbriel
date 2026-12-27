@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <limits>
 #include <new>
+#include <numbers>
 #include <pixman.h>
 
 namespace umbriel::shellMaterial {
@@ -435,6 +436,12 @@ namespace umbriel::shellMaterial {
     }
     const double d = std::sqrt(nearest);
     return static_cast<float>(inside ? -d : d);
+  }
+
+  float shadowFalloff(float distance, float reach) {
+    // The gaussian ends at two sigma, like shadow_integral in box_shadow.glsl.
+    const float edge = std::clamp(distance / reach, -1.0F, 1.0F) * std::numbers::sqrt2_v<float>;
+    return 0.5F - 0.5F * std::erf(edge) / 0.9545F;
   }
 
 } // namespace umbriel::shellMaterial

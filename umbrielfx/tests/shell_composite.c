@@ -444,6 +444,17 @@ static bool run(struct fixture* f, bool preview) {
   ok &= draw(f, out, chain, false);
   const uint8_t tail = pixels[312][352][2];
   ok &= check(tail >= 17 && tail <= 23 && pixels[345][352][2] == 0, "one sigma tail and finite shadow support");
+  ok &= check(pixels[343][352][2] <= 1, "shadow fades out before its support ends");
+  m.detached = false;
+  wlr_scene_blur_set_shell_material(blur, &m);
+  ok &= draw(f, out, chain, false);
+  ok &= check(
+      pixels[312][352][2] >= 17 && pixels[312][352][2] <= 23 && pixels[343][352][2] <= 1 && pixels[345][352][2] == 0,
+      "attached shadow has the same tail"
+  );
+  m.detached = true;
+  wlr_scene_blur_set_shell_material(blur, &m);
+  ok &= draw(f, out, chain, false);
   wlr_scene_blur_set_alpha(blur, 0.5f);
   ok &= draw(f, out, chain, false);
   ok &= check(pixels[312][352][2] > 0 && pixels[312][352][2] < tail, "fade updates far shadow fringe");
